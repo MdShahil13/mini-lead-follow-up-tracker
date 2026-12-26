@@ -24,19 +24,64 @@ const emptyLead: Lead = {
 function LeadForm({ lead, onSave, onCancel }: LeadFormProps) {
   const [formData, setFormData] = useState<Lead>(lead ?? emptyLead);
 
+  const [errors, setErrors] = useState({
+    email: "",
+    phone: "",
+  });
+
   useEffect(() => {
     setFormData(lead ?? emptyLead);
+    setErrors({ email: "", phone: "" });
   }, [lead]);
 
   const updateField = (field: keyof Lead, value: string) => {
-    setFormData((previous) => ({ ...previous, [field]: value }));
+    setFormData((previous) => ({
+      ...previous,
+      [field]: value,
+    }));
+
+    if (field === "email" || field === "phone") {
+      setErrors((previous) => ({
+        ...previous,
+        [field]: "",
+      }));
+    }
   };
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
+    const email = formData.email.trim();
+    const phone = formData.phone.trim();
+
+    // Email must contain lowercase letters only
+    const emailRegex = /^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/;
+
+    // Indian mobile number: exactly 10 digits, starting from 6-9
+    const phoneRegex = /^[6-9]\d{9}$/;
+
+    const newErrors = {
+      email:
+        email !== email.toLowerCase()
+          ? "Capital letters are not allowed. Please use lowercase."
+          : !emailRegex.test(email)
+            ? "Please enter a valid email address."
+            : "",
+      phone: !phoneRegex.test(phone)
+        ? "Enter a valid 10-digit Indian mobile number."
+        : "",
+    };
+
+    setErrors(newErrors);
+
+    if (newErrors.email || newErrors.phone) {
+      return;
+    }
+
     onSave({
       ...formData,
+      email,
+      phone,
       id: lead?.id ?? crypto.randomUUID(),
       createdAt: lead?.createdAt ?? new Date().toISOString(),
     });
@@ -44,13 +89,21 @@ function LeadForm({ lead, onSave, onCancel }: LeadFormProps) {
 
   return (
     <div className="modal-overlay" onMouseDown={onCancel}>
-      <div className="modal" onMouseDown={(event) => event.stopPropagation()}>
+      <div
+        className="modal"
+        onMouseDown={(event) => event.stopPropagation()}
+      >
         <div className="modal-header">
           <div>
             <h2>{lead ? "Edit Lead" : "Add New Lead"}</h2>
             <p>Enter customer information below.</p>
           </div>
-          <button className="icon-button" type="button" onClick={onCancel}>
+
+          <button
+            className="icon-button"
+            type="button"
+            onClick={onCancel}
+          >
             <X size={20} />
           </button>
         </div>
@@ -75,7 +128,14 @@ function LeadForm({ lead, onSave, onCancel }: LeadFormProps) {
                 value={formData.email}
                 onChange={(e) => updateField("email", e.target.value)}
                 placeholder="customer@example.com"
+                maxLength={254}
               />
+
+              {errors.email && (
+                <span className="error-message">
+                  {errors.email}
+                </span>
+              )}
             </label>
 
             <label>
@@ -85,8 +145,18 @@ function LeadForm({ lead, onSave, onCancel }: LeadFormProps) {
                 type="tel"
                 value={formData.phone}
                 onChange={(e) => updateField("phone", e.target.value)}
-                placeholder="Enter phone number"
+                placeholder="Enter 10-digit mobile number"
+                maxLength={10}
+                inputMode="numeric"
+                pattern="[6-9][0-9]{9}"
+                title="Enter a valid 10-digit Indian mobile number."
               />
+
+              {errors.phone && (
+                <span className="error-message">
+                  {errors.phone}
+                </span>
+              )}
             </label>
 
             <label>
@@ -111,7 +181,9 @@ function LeadForm({ lead, onSave, onCancel }: LeadFormProps) {
                 required
                 type="date"
                 value={formData.followUpDate}
-                onChange={(e) => updateField("followUpDate", e.target.value)}
+                onChange={(e) =>
+                  updateField("followUpDate", e.target.value)
+                }
               />
             </label>
 
@@ -127,9 +199,14 @@ function LeadForm({ lead, onSave, onCancel }: LeadFormProps) {
           </div>
 
           <div className="modal-actions">
-            <button className="secondary-button" type="button" onClick={onCancel}>
+            <button
+              className="secondary-button"
+              type="button"
+              onClick={onCancel}
+            >
               Cancel
             </button>
+
             <button className="primary-button" type="submit">
               {lead ? "Save Changes" : "Create Lead"}
             </button>

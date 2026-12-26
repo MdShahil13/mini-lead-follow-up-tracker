@@ -11,3 +11,10 @@ html {
 body {
   margin: 0;
 }
+
+.error-message {
+  display: block;
+  color: #dc2626;
+  font-size: 12px;
+  margin-top: 4px;
+}
