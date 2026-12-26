@@ -3,6 +3,12 @@
 
 A simple lead management web application built for the Truevalue Developer Intern Test. It helps a salesperson add and manage leads, search and filter records, and identify overdue follow-ups.
 
+## 🚀 Live Demo
+
+**Live Application:** [Mini Lead Follow-Up Tracker](https://mini-lead-followup-tracker.vercel.app/)
+
+Try the application here: https://mini-lead-followup-tracker.vercel.app/
+
 ## Features
 
 - **Add Leads:** Capture a lead's name, email, phone number, status, optional follow-up date, and notes.
